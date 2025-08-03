@@ -16,7 +16,7 @@ router.get(
 // POST route - ONLY jwtCheck (NO jwtParse!)
 router.post(
   '/',
-  jwtCheck, // <-- Only this, remove jwtParse!
+  jwtCheck, 
   MyUserController.createCurrentUser as RequestHandler
 );
 

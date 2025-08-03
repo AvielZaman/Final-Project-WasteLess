@@ -424,7 +424,7 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* NEW: Survey Section - Added here! */}
+      {/* Survey Section */}
       <section className="py-16 bg-gradient-to-r from-blue-50 to-green-50 rounded-xl border-2 border-blue-100">
         <div className="text-center mb-8">
           <h2 className="text-3xl font-bold text-gray-800">

@@ -1,4 +1,4 @@
-// frontend\src\pages\RecommendedRecipesPage.tsx - FIXED VERSION
+// frontend\src\pages\RecommendedRecipesPage.tsx
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetInventory, useGetInventoryStats } from '../api/InventoryApi';
@@ -89,18 +89,18 @@ const RecommendedRecipesPage = () => {
     savePreferences(preferences);
   }, [preferences]);
 
-  // FIXED: Filter to only AVAILABLE ingredients (not consumed/expired/wasted)
+  // Filter to only AVAILABLE ingredients (not consumed/expired/wasted)
   const availableIngredients = ingredients 
     ? ingredients.filter((ing) => !ing.status || ing.status === 'available')
     : [];
 
-  // FIXED: Get expiring ingredients from available ingredients only
+  // Get expiring ingredients from available ingredients only
   const expiringIngredients = availableIngredients.filter((ing) => ing.aboutToExpire);
 
-  console.log('FIXED: Available ingredients:', availableIngredients.length);
-  console.log('FIXED: Expiring ingredients:', expiringIngredients.length);
+  console.log('Available ingredients:', availableIngredients.length);
+  console.log('Expiring ingredients:', expiringIngredients.length);
 
-  // FIXED: Filter ingredients based on search and category (only available)
+  // Filter ingredients based on search and category (only available)
   const filteredIngredients = availableIngredients.filter((ing) => {
     const matchesSearch = ing.name
       .toLowerCase()
@@ -112,7 +112,7 @@ const RecommendedRecipesPage = () => {
     return matchesSearch && matchesFilter;
   });
 
-  // FIXED: Get unique categories from available ingredients only
+  // Get unique categories from available ingredients only
   const categories = availableIngredients.length > 0
     ? ['all', 'expiring', ...new Set(availableIngredients.map((ing) => ing.category))]
     : ['all', 'expiring'];
@@ -139,7 +139,7 @@ const RecommendedRecipesPage = () => {
         )}`;
       }
 
-      console.log('FIXED: Calling API with URL:', url);
+      console.log('Calling API with URL:', url);
 
       // Call the backend API
       const response = await fetch(url, {
@@ -156,7 +156,7 @@ const RecommendedRecipesPage = () => {
 
       // Get the recommended recipes from the response
       const data = await response.json();
-      console.log('FIXED: Received recommendations:', data);
+      console.log('Received recommendations:', data);
 
       // Save to both local state and context
       setRecommendedRecipes(data);
@@ -164,7 +164,7 @@ const RecommendedRecipesPage = () => {
 
       return true;
     } catch (error) {
-      console.error('FIXED: Error generating recommendations:', error);
+      console.error('Error generating recommendations:', error);
       toast.error('Failed to generate recommendations. Please try again.');
       return false;
     } finally {
@@ -181,7 +181,7 @@ const RecommendedRecipesPage = () => {
         (ing) => ing.name
       );
 
-      console.log('FIXED: Using expiring ingredients:', expiringIngredientNames);
+      console.log('Using expiring ingredients:', expiringIngredientNames);
 
       // Update preferences with just these ingredients and keep other preferences default
       setPreferences((prev) => ({
@@ -198,7 +198,7 @@ const RecommendedRecipesPage = () => {
         setCurrentStep(3);
       }
     } catch (error) {
-      console.error('FIXED: Error finding recipes:', error);
+      console.error('Error finding recipes:', error);
       toast.error('Failed to find recipes. Please try again.');
     } finally {
       setIsLoadingRecommendations(false);
@@ -334,7 +334,7 @@ const RecommendedRecipesPage = () => {
             </CardContent>
           </Card>
 
-          {/* FIXED: Inventory Statistics Cards using available ingredients only */}
+          {/* Inventory Statistics Cards using available ingredients only */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <Card>
               <CardHeader className="pb-2">
@@ -416,7 +416,7 @@ const RecommendedRecipesPage = () => {
             </Card>
           </div>
 
-          {/* FIXED: Expiring Ingredients Highlight using only available ingredients */}
+          {/* Expiring Ingredients Highlight using only available ingredients */}
           {expiringIngredients.length > 0 && (
             <Card className="mb-6 border-yellow-200 bg-yellow-50">
               <CardHeader>
@@ -584,7 +584,7 @@ const RecommendedRecipesPage = () => {
                   </Select>
                 </div>
 
-                {/* FIXED: Ingredient List with Checkboxes - only available ingredients */}
+                {/* Ingredient List with Checkboxes - only available ingredients */}
                 <Card className="border-gray-200">
                   <ScrollArea className="h-64 w-full rounded-md border p-4">
                     {isLoadingIngredients ? (
@@ -731,11 +731,11 @@ const RecommendedRecipesPage = () => {
             </CardContent>
           </Card>
 
-         {/* FIXED: Recipe cards with corrected matching logic */}
+         {/* Recipe cards with corrected matching logic */}
          {recommendedRecipes.length > 0 ? (
   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
     {recommendedRecipes.map((recipe) => {
-      // FIXED: Use only available ingredients for calculations
+      // Use only available ingredients for calculations
       const recipeIngredients = recipe.usedIngredients.concat(recipe.missedIngredients);
       const actuallyAvailableIngredients = recipeIngredients.filter(
         (ingredient) => isIngredientInInventory(ingredient, availableIngredients)
@@ -744,13 +744,13 @@ const RecommendedRecipesPage = () => {
         (ingredient) => !isIngredientInInventory(ingredient, availableIngredients)
       );
 
-      // CRITICALLY FIXED: Count expiring ingredients among the ACTUALLY AVAILABLE ones used in recipe
+      // Count expiring ingredients among the ACTUALLY AVAILABLE ones used in recipe
       const expiringIngredientsCount = actuallyAvailableIngredients.filter((recipeIngredient) => {
         const details = getIngredientDetails(recipeIngredient, availableIngredients);
         return details && details.aboutToExpire;
       }).length;
 
-      console.log(`CRITICALLY FIXED: Recipe "${recipe.title}" - Available: ${actuallyAvailableIngredients.length}, Missing: ${actuallyMissingIngredients.length}, ACTUALLY Expiring in recipe: ${expiringIngredientsCount} (not ${expiringIngredients.length} from inventory)`);
+      console.log(`Recipe "${recipe.title}" - Available: ${actuallyAvailableIngredients.length}, Missing: ${actuallyMissingIngredients.length}, ACTUALLY Expiring in recipe: ${expiringIngredientsCount} (not ${expiringIngredients.length} from inventory)`);
 
       return (
         <Card key={recipe.id} className="overflow-hidden flex flex-col">

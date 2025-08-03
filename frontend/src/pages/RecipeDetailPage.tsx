@@ -1,11 +1,10 @@
-// frontend/src/pages/RecipeDetailPage.tsx - FIXED VERSION
+// frontend/src/pages/RecipeDetailPage.tsx
 
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetRecipeById, useAcceptRecipe } from '../api/RecipeApi';
 import { useGetInventory } from '../api/InventoryApi';
 import { useRecipeContext } from '../contexts/RecipeContext';
-// IMPORTANT: Import the unified matching utility
 import { isIngredientInInventory, getIngredientDetails } from '../utils/unifiedMatching';
 import {
   Card,
@@ -131,15 +130,15 @@ const RecipeDetailPage = () => {
     );
   }
 
-  // FIXED: Use ONLY available ingredients (not consumed/expired/wasted)
+  // Use ONLY available ingredients (not consumed/expired/wasted)
   const availableIngredients = ingredients ? ingredients.filter(
     (ing) => !ing.status || ing.status === 'available'
   ) : [];
 
-  console.log('FIXED: Total ingredients in inventory:', ingredients?.length || 0);
-  console.log('FIXED: Available ingredients for matching:', availableIngredients.length);
+  console.log('Total ingredients in inventory:', ingredients?.length || 0);
+  console.log('Available ingredients for matching:', availableIngredients.length);
 
-  // FIXED: Calculate actual match counts using unified matching on available ingredients only
+  // Calculate actual match counts using unified matching on available ingredients only
   const matchedIngredients = recipe.ingredients.filter(ingredient => 
     isIngredientInInventory(ingredient, availableIngredients)
   );
@@ -148,10 +147,10 @@ const RecipeDetailPage = () => {
 
   if (DEBUG_MODE) {
     console.log(
-      `FIXED: Recipe "${recipe.title}" has ${matchCount} matching AVAILABLE ingredients and ${missingCount} missing ingredients`
+      `Recipe "${recipe.title}" has ${matchCount} matching AVAILABLE ingredients and ${missingCount} missing ingredients`
     );
-    console.log('FIXED: Matched ingredients:', matchedIngredients);
-    console.log('FIXED: Available inventory items:', availableIngredients.map(ing => `${ing.name} (${ing.status || 'no status'})`));
+    console.log('Matched ingredients:', matchedIngredients);
+    console.log('Available inventory items:', availableIngredients.map(ing => `${ing.name} (${ing.status || 'no status'})`));
   }
 
   // Helper function to get category color
@@ -176,11 +175,11 @@ const RecipeDetailPage = () => {
     }
   };
 
-  // FIXED: Handle accepting the recipe with available ingredients only
+  // Handle accepting the recipe with available ingredients only
   const handleAcceptRecipe = async () => {
     if (!recipe) return;
 
-    // FIXED: Get the actual available inventory ingredient names using unified matching
+    // Get the actual available inventory ingredient names using unified matching
     const inventoryIngredientNames = matchedIngredients
       .map((recipeIngredient) => {
         const details = getIngredientDetails(recipeIngredient, availableIngredients);
@@ -190,7 +189,7 @@ const RecipeDetailPage = () => {
 
     if (DEBUG_MODE) {
       console.log(
-        'FIXED: Sending available inventory ingredient names:',
+        'Sending available inventory ingredient names:',
         inventoryIngredientNames
       );
     }
@@ -211,7 +210,7 @@ const RecipeDetailPage = () => {
         navigate('/inventory');
       }
     } catch (error) {
-      console.error('FIXED: Error accepting recipe:', error);
+      console.error('Error accepting recipe:', error);
     }
   };
 
@@ -232,7 +231,7 @@ const RecipeDetailPage = () => {
           {canGoBackToRecommendations ? 'Back to Recommendations' : 'Back'}
         </Button>
 
-        {/* FIXED: Show button based on available ingredients only */}
+        {/* Show button based on available ingredients only */}
         {availableIngredients && availableIngredients.length > 0 && (
           <div className="flex flex-col items-end gap-2">
             {matchCount > 0 ? (
@@ -264,7 +263,7 @@ const RecipeDetailPage = () => {
           </div>
         )}
 
-        {/* FIXED: Show message if no available ingredients */}
+        {/* Show message if no available ingredients */}
         {availableIngredients && availableIngredients.length === 0 && (
           <div className="text-center">
             <Button
@@ -480,7 +479,7 @@ const RecipeDetailPage = () => {
                   </div>
                 )}
 
-                {/* FIXED: Tips section with available ingredient context */}
+                {/* Tips section with available ingredient context */}
                 <Card className="bg-green-50 border-green-100">
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-3">
@@ -520,7 +519,7 @@ const RecipeDetailPage = () => {
         </div>
       </div>
 
-      {/* FIXED: Accept Recipe Dialog with available ingredients context */}
+      {/* Accept Recipe Dialog with available ingredients context */}
       <AlertDialog open={showAcceptDialog} onOpenChange={setShowAcceptDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>

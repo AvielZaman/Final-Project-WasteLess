@@ -182,7 +182,7 @@ class RecipeRecommendationService {
         console.log('Requested count:', count);
       }
 
-      // FIXED: Get user's inventory - ONLY AVAILABLE ingredients, exclude consumed
+      // Get user's inventory - ONLY AVAILABLE ingredients, exclude consumed
       const ingredients = await Ingredient.find({ 
         userId,
         status: { $in: [IngredientStatus.AVAILABLE, null, undefined] }

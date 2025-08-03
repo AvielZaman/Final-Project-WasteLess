@@ -27,7 +27,7 @@ const Auth0ProviderWithNavigate = ({ children }: Props) => {
   const onRedirectCallback = (appState: any) => {
   console.log('🔍 Auth0 redirect callback triggered');
   console.log('🔍 appState:', appState);
-  console.log('🔍 appState.returnTo:', appState?.returnTo); // ← Add this line
+  console.log('🔍 appState.returnTo:', appState?.returnTo);
   
   // Force navigation to auth-callback for now
   const targetPath = '/auth-callback'; // ← Change this temporarily

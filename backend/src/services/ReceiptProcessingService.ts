@@ -5,7 +5,7 @@ import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
 
-// Create a TypeScript interface for extracted food items
+// Interface for extracted food items
 export interface ExtractedFoodItem {
   name: string;
   category:
@@ -113,9 +113,7 @@ export const translateHebrewToEnglish = async (
   }
 };
 
-/**
- * Extract food items from text using Claude
- */
+// Extract food items from text using Claude
 export const extractFoodItemsFromText = async (
   text: string
 ): Promise<ExtractedFoodItem[]> => {
@@ -180,9 +178,8 @@ Format the response as a JSON array of objects with these properties.`,
   }
 };
 
-/**
- * Process a regular receipt (non-Hebrew)
- */
+// Process a regular receipt (non-Hebrew)
+ 
 export const processReceipt = async (
   imagePath: string
 ): Promise<ExtractedFoodItem[]> => {
@@ -205,9 +202,8 @@ export const processReceipt = async (
   }
 };
 
-/**
- * Process a Hebrew receipt
- */
+// Process a Hebrew receipt
+
 export const processHebrewReceipt = async (
   imagePath: string
 ): Promise<ExtractedFoodItem[]> => {

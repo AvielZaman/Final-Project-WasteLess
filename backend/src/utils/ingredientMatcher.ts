@@ -1,4 +1,4 @@
-// backend/src/utils/ingredientMatcher.ts - FIXED VERSION
+// backend/src/utils/ingredientMatcher.ts
 
 interface IngredientMatch {
   ingredient: string | null;
@@ -11,13 +11,13 @@ interface IngredientMatch {
 const DEBUG_MODE = false; // Set to true for detailed matching logs
 
 class IngredientMatcher {
-  // CRITICALLY FIXED: Much more restrictive common ingredients - only truly universal ones
+  //  restrictive common ingredients - only truly universal ones
   private static commonIngredients = new Set([
     'water', 'tap water', 'filtered water', 'cold water', 'warm water', 'hot water',
     'ice', 'ice cubes'
   ]);
 
-  // ENHANCED: More comprehensive synonym mappings for better matching
+  // comprehensive synonym mappings for better matching
   private static synonymMap: Record<string, string[]> = {
     // Proteins - enhanced for better matching
     'chicken': ['chicken breast', 'chicken thigh', 'chicken leg', 'chicken meat', 'chicken fillet', 'poultry'],
@@ -118,7 +118,7 @@ class IngredientMatcher {
     return null;
   }
 
-  // BALANCED: Allow same category matches plus some reasonable cross-category
+  // Allow same category matches plus some reasonable cross-category
   private static areCategoriesCompatible(ing1: string, ing2: string): boolean {
     const cat1 = this.getIngredientCategory(ing1);
     const cat2 = this.getIngredientCategory(ing2);
@@ -127,12 +127,12 @@ class IngredientMatcher {
     return cat1 === cat2; // Same category matches
   }
 
-  // COMPLETELY FIXED: Enhanced problematic match detection
+  // Enhanced problematic match detection
   private static isProblematicMatch(inventoryIng: string, recipeIng: string): boolean {
     const invWords = this.extractCoreWords(inventoryIng);
     const recWords = this.extractCoreWords(recipeIng);
     
-    // CRITICAL FIX: Enhanced compound ingredient detection
+    // Enhanced compound ingredient detection
     const problematicPatterns = [
       { 
         base: 'butter', 
@@ -160,7 +160,7 @@ class IngredientMatcher {
       }
     ];
 
-    // ENHANCED: Check for specific problematic patterns
+    // Check for specific problematic patterns
     for (const pattern of problematicPatterns) {
       const invHasBase = invWords.includes(pattern.base);
       const recHasBase = recWords.includes(pattern.base);
@@ -169,7 +169,7 @@ class IngredientMatcher {
         const invHasAvoid = invWords.some(word => pattern.avoid.includes(word));
         const recHasAvoid = recWords.some(word => pattern.avoid.includes(word));
         
-        // CRITICAL: If one is base ingredient and other has compound terms, reject
+        // If one is base ingredient and other has compound terms, reject
         if ((invHasBase && !invHasAvoid && recHasBase && recHasAvoid) ||
             (recHasBase && !recHasAvoid && invHasBase && invHasAvoid)) {
           if (DEBUG_MODE) {
@@ -180,7 +180,7 @@ class IngredientMatcher {
       }
     }
     
-    // ENHANCED: Detect compound ingredients by word count and combinations
+    // Detect compound ingredients by word count and combinations
     const compoundIndicators = ['sliced', 'diced', 'chopped', 'mixed', 'seasoned', 'flavored', 'flavoured', 'herbed', 'spiced'];
     const invHasCompound = invWords.some(word => compoundIndicators.includes(word));
     const recHasCompound = recWords.some(word => compoundIndicators.includes(word));
@@ -196,7 +196,7 @@ class IngredientMatcher {
       }
     }
     
-    // ENHANCED: Oil type mismatches (but allow reasonable equivalences)
+    // Oil type mismatches (but allow reasonable equivalences)
     const oilTypes = ['olive', 'canola', 'coconut', 'sunflower', 'corn', 'sesame', 'vegetable'];
     const invOilType = invWords.find(word => oilTypes.includes(word));
     const recOilType = recWords.find(word => oilTypes.includes(word));
@@ -215,7 +215,7 @@ class IngredientMatcher {
     return false;
   }
 
-  // IMPROVED: More reasonable core word matching
+  // More reasonable core word matching
   private static calculateCoreWordMatch(inventoryWords: string[], recipeWords: string[]): number {
     if (inventoryWords.length === 0 || recipeWords.length === 0) return 0;
     
@@ -230,7 +230,7 @@ class IngredientMatcher {
           bestMatch = 1.0; // Perfect exact match
           break;
         } else if (invWord.length >= 3 && recWord.length >= 3) {
-          // IMPROVED: More reasonable partial matching requirements
+          // More reasonable partial matching requirements
           if (invWord.includes(recWord) && recWord.length >= invWord.length * 0.7) {
             bestMatch = Math.max(bestMatch, 0.85);
           } else if (recWord.includes(invWord) && invWord.length >= recWord.length * 0.7) {
@@ -250,7 +250,7 @@ class IngredientMatcher {
     return matchScore / totalPossible;
   }
 
-  // ENHANCED: Improved synonym matching
+  // Improved synonym matching
   private static checkSynonymMatch(inventoryWords: string[], recipeWords: string[]): { match: boolean; quality: number } {
     for (const [baseWord, synonyms] of Object.entries(this.synonymMap)) {
       const invHasBase = inventoryWords.includes(baseWord);
@@ -302,7 +302,7 @@ class IngredientMatcher {
     return this.commonIngredients.has(normalized);
   }
 
-  // FIXED: Main matching function with enhanced debugging and reasonable thresholds
+  // Main matching function with enhanced debugging and reasonable thresholds
   static findBestMatch(
     inventoryIngredient: string,
     recipeIngredients: string[],
@@ -368,11 +368,11 @@ class IngredientMatcher {
           if (debugMode) console.log(`  ✅ SYNONYM MATCH: "${recipeIngredient}" -> Quality: ${matchQuality.toFixed(2)}`);
         }
         
-        // PRIORITY 5: Core word match (FIXED: More reasonable threshold)
+        // PRIORITY 5: Core word match
         else if (this.areCategoriesCompatible(inventoryIngredient, recipeIngredient)) {
           const coreWordMatch = this.calculateCoreWordMatch(inventoryCoreWords, recipeCoreWords);
           
-          // FIXED: More reasonable threshold from 0.85 to 0.75
+          // More reasonable threshold from 0.85 to 0.75
           if (coreWordMatch >= 0.75) {
             matchQuality = 0.7 + (coreWordMatch - 0.75) * 0.2; // 0.7 to 0.75 range
             confidence = coreWordMatch;

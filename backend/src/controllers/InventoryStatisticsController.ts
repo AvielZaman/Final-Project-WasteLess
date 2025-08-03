@@ -7,7 +7,7 @@ import Ingredient, {
 import { SurveyResponse, RecipeUsage } from '../models/survey';
 import { startOfMonth, subMonths, format, isAfter, isBefore } from 'date-fns';
 
-// IMPROVED: Function to update expiry statuses before calculating statistics
+// Function to update expiry statuses before calculating statistics
 const updateExpiryStatusesForStats = async (userId: string) => {
   const today = new Date();
   
@@ -122,7 +122,7 @@ const getInventoryStatistics = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'User ID is required' });
     }
 
-    // IMPROVED: Update expired items before calculating statistics
+    // Update expired items before calculating statistics
     await updateExpiryStatusesForStats(userId);
 
     // Calculate the start date based on the time range
@@ -148,7 +148,7 @@ const getInventoryStatistics = async (req: Request, res: Response) => {
       createdAt: { $gte: startDate },
     };
 
-    // FIXED: Calculate category statistics - REAL DATA with proper expired item handling
+    // Calculate category statistics - REAL DATA with proper expired item handling
     const categoryStats = await Ingredient.aggregate([
       { $match: baseFilter },
       {
@@ -161,7 +161,7 @@ const getInventoryStatistics = async (req: Request, res: Response) => {
               $cond: [{ $eq: ['$status', IngredientStatus.CONSUMED] }, 1, 0],
             },
           },
-          // FIXED: Count wasted items (expired OR manually marked as wasted)
+          // Count wasted items (expired OR manually marked as wasted)
           wastedCount: {
             $sum: {
               $cond: [
@@ -181,12 +181,12 @@ const getInventoryStatistics = async (req: Request, res: Response) => {
       { $sort: { _id: 1 } },
     ]);
 
-    // FIXED: Get most wasted ingredients - include EXPIRED items
+    // Get most wasted ingredients - include EXPIRED items
     const mostWastedIngredients = await Ingredient.aggregate([
       {
         $match: {
           ...baseFilter,
-          // FIXED: Include both EXPIRED and WASTED status
+          // Include both EXPIRED and WASTED status
           status: { $in: [IngredientStatus.EXPIRED, IngredientStatus.WASTED] },
         },
       },
@@ -315,7 +315,7 @@ const getInventoryStatistics = async (req: Request, res: Response) => {
         {
           $facet: {
             total: [{ $count: 'count' }],
-            // FIXED: Include expired items in wasted count
+            // Include expired items in wasted count
             wasted: [
               {
                 $match: {
@@ -354,10 +354,10 @@ const getInventoryStatistics = async (req: Request, res: Response) => {
       });
     }
 
-    // FIXED: Calculate summary statistics - include expired items properly
+    // Calculate summary statistics - include expired items properly
     const totalItems = await Ingredient.countDocuments(baseFilter);
 
-    // FIXED: Count both expired and wasted items
+    // Count both expired and wasted items
     const wastedItems = await Ingredient.countDocuments({
       ...baseFilter,
       status: { $in: [IngredientStatus.EXPIRED, IngredientStatus.WASTED] },
@@ -377,7 +377,7 @@ const getInventoryStatistics = async (req: Request, res: Response) => {
       $expr: { $lt: ['$consumedDate', '$expiryDate'] },
     });
 
-    // FIXED: Calculate waste percentage including expired items
+    // Calculate waste percentage including expired items
     const wastePercentage =
       totalItems > 0 ? Math.round((wastedItems / totalItems) * 100) : 0;
 

@@ -1,4 +1,4 @@
-// frontend/src/utils/unifiedMatching.ts - FIXED TO MATCH BACKEND
+// frontend/src/utils/unifiedMatching.ts
 
 interface IngredientMatch {
   ingredient: string | null;
@@ -11,13 +11,13 @@ interface IngredientMatch {
 const DEBUG_MODE = false;
 
 class UnifiedIngredientMatcher {
-  // CRITICALLY FIXED: Much more restrictive common ingredients - only truly universal ones
+  // restrictive common ingredients - only truly universal ones
   private static commonIngredients = new Set([
     'water', 'tap water', 'filtered water', 'cold water', 'warm water', 'hot water',
     'ice', 'ice cubes'
   ]);
 
-  // FIXED: Matching backend synonym map exactly
+  // Matching backend synonym map exactly
   private static synonymMap: Record<string, string[]> = {
     // Proteins - enhanced for better matching
     'chicken': ['chicken breast', 'chicken thigh', 'chicken leg', 'chicken meat', 'chicken fillet', 'poultry'],
@@ -127,12 +127,12 @@ class UnifiedIngredientMatcher {
     return cat1 === cat2; // Same category matches
   }
 
-  // COMPLETELY FIXED: Enhanced problematic match detection
+  // Enhanced problematic match detection
   private static isProblematicMatch(inventoryIng: string, recipeIng: string): boolean {
     const invWords = this.extractCoreWords(inventoryIng);
     const recWords = this.extractCoreWords(recipeIng);
     
-    // CRITICAL FIX: Enhanced compound ingredient detection
+    // Enhanced compound ingredient detection
     const problematicPatterns = [
       { 
         base: 'butter', 
@@ -160,7 +160,7 @@ class UnifiedIngredientMatcher {
       }
     ];
 
-    // ENHANCED: Check for specific problematic patterns
+    // Check for specific problematic patterns
     for (const pattern of problematicPatterns) {
       const invHasBase = invWords.includes(pattern.base);
       const recHasBase = recWords.includes(pattern.base);
@@ -169,7 +169,7 @@ class UnifiedIngredientMatcher {
         const invHasAvoid = invWords.some(word => pattern.avoid.includes(word));
         const recHasAvoid = recWords.some(word => pattern.avoid.includes(word));
         
-        // CRITICAL: If one is base ingredient and other has compound terms, reject
+        // If one is base ingredient and other has compound terms, reject
         if ((invHasBase && !invHasAvoid && recHasBase && recHasAvoid) ||
             (recHasBase && !recHasAvoid && invHasBase && invHasAvoid)) {
           return true; // This is definitely a problematic match
@@ -177,7 +177,7 @@ class UnifiedIngredientMatcher {
       }
     }
     
-    // ENHANCED: Detect compound ingredients by word count and combinations
+    // Detect compound ingredients by word count and combinations
     const compoundIndicators = ['sliced', 'diced', 'chopped', 'mixed', 'seasoned', 'flavored', 'flavoured', 'herbed', 'spiced'];
     const invHasCompound = invWords.some(word => compoundIndicators.includes(word));
     const recHasCompound = recWords.some(word => compoundIndicators.includes(word));
@@ -209,7 +209,7 @@ class UnifiedIngredientMatcher {
     return false;
   }
 
-  // FIXED: More reasonable core word matching
+  // More reasonable core word matching
   private static calculateCoreWordMatch(inventoryWords: string[], recipeWords: string[]): number {
     if (inventoryWords.length === 0 || recipeWords.length === 0) return 0;
     
@@ -296,7 +296,7 @@ class UnifiedIngredientMatcher {
     return this.commonIngredients.has(normalized);
   }
 
-  // FIXED: Main matching function with reasonable thresholds matching backend
+  // Main matching function with reasonable thresholds matching backend
   static findBestMatch(recipeIngredient: string, inventoryIngredients: any[]): IngredientMatch {
     const recipeNormalized = this.normalizeIngredient(recipeIngredient);
     const recipeCoreWords = this.extractCoreWords(recipeIngredient);
@@ -349,7 +349,7 @@ class UnifiedIngredientMatcher {
         // 3. Core word match with category validation
         else if (this.areCategoriesCompatible(inventoryName, recipeIngredient)) {
           const coreWordMatch = this.calculateCoreWordMatch(inventoryCoreWords, recipeCoreWords);
-          // FIXED: Use 0.75 threshold to match backend
+          // Use 0.75 threshold to match backend
           if (coreWordMatch >= 0.75) {
             matchQuality = 0.7 + (coreWordMatch - 0.75) * 0.2; // 0.7 to 0.75 range
             confidence = coreWordMatch;
@@ -372,31 +372,31 @@ class UnifiedIngredientMatcher {
   }
 }
 
-// FIXED: Updated helper functions with correct thresholds
+// Updated helper functions with correct thresholds
 export const isIngredientInInventory = (recipeIngredient: string, ingredients: any[]): boolean => {
   if (!ingredients) return false;
   
-  // FIXED: Filter out consumed ingredients
+  // Filter out consumed ingredients
   const availableIngredients = ingredients.filter(
     (ing) => !ing.status || ing.status === 'available'
   );
 
   const match = UnifiedIngredientMatcher.findBestMatch(recipeIngredient, availableIngredients);
-  // FIXED: Use 0.7 threshold to match backend
+  // Use 0.7 threshold to match backend
   return match.quality >= 0.7;
 };
 
 export const getIngredientDetails = (recipeIngredient: string, ingredients: any[]) => {
   if (!ingredients) return null;
   
-  // FIXED: Filter out consumed ingredients
+  // Filter out consumed ingredients
   const availableIngredients = ingredients.filter(
     (ing) => !ing.status || ing.status === 'available'
   );
 
   const match = UnifiedIngredientMatcher.findBestMatch(recipeIngredient, availableIngredients);
   
-  // FIXED: Use 0.7 threshold to match backend
+  // Use 0.7 threshold to match backend
   if (match.quality >= 0.7 && match.ingredient) {
     const matchedItem = availableIngredients.find(ing => ing.name === match.ingredient);
     if (matchedItem) {
@@ -414,7 +414,7 @@ export const getIngredientDetails = (recipeIngredient: string, ingredients: any[
 export const getMatchQuality = (recipeIngredient: string, ingredients: any[]): number => {
   if (!ingredients) return 0;
   
-  // FIXED: Filter out consumed ingredients
+  // Filter out consumed ingredients
   const availableIngredients = ingredients.filter(
     (ing) => !ing.status || ing.status === 'available'
   );

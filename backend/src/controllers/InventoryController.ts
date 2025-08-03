@@ -5,7 +5,7 @@ import Ingredient, {
   IngredientStatus,
 } from '../models/ingredient';
 
-// IMPROVED: Function to update expiry statuses
+// Function to update expiry statuses
 const updateExpiryStatuses = async (userId: string | undefined) => {
   const today = new Date();
   const threeDaysFromNow = new Date();
@@ -64,7 +64,7 @@ const getUserInventory = async (req: Request, res: Response) => {
   try {
     const userId = req.userId;
 
-    // IMPROVED: Update expiry statuses before fetching
+    // Update expiry statuses before fetching
     if (!userId) {
       return res.status(401).json({ message: 'Unauthorized: userId missing' });
     }
@@ -147,7 +147,7 @@ const addIngredient = async (req: Request, res: Response) => {
       ingredientData.expiryDate = expiryDate;
     }
 
-    // IMPROVED: Check if item is already expired or about to expire when adding
+    // Check if item is already expired or about to expire when adding
     const today = new Date();
     const threeDaysFromNow = new Date();
     threeDaysFromNow.setDate(threeDaysFromNow.getDate() + 3);
@@ -206,7 +206,7 @@ const updateIngredient = async (req: Request, res: Response) => {
       }
     });
 
-    // IMPROVED: Check expiry status when updating
+    // Check expiry status when updating
     const today = new Date();
     const threeDaysFromNow = new Date();
     threeDaysFromNow.setDate(threeDaysFromNow.getDate() + 3);
@@ -258,13 +258,13 @@ const deleteIngredient = async (req: Request, res: Response) => {
 const getInventoryStats = async (req: Request, res: Response) => {
   try {
     const userId = req.userId;
-    // IMPROVED: First update expired items before calculating stats
+    // First update expired items before calculating stats
     if (!userId) {
       return res.status(401).json({ message: 'Unauthorized: userId missing' });
     }
     await updateExpiryStatuses(userId);
 
-    // IMPROVED: First update expired items before calculating stats
+    // First update expired items before calculating stats
     await updateExpiryStatuses(userId);
 
     // Count items by category
@@ -286,7 +286,7 @@ const getInventoryStats = async (req: Request, res: Response) => {
       expiryDate: { $ne: null, $lte: threeDaysFromNow, $gt: today },
     });
 
-    // FIXED: Count expired items properly
+    // Count expired items properly
     const expiredCount = await Ingredient.countDocuments({
       userId,
       status: IngredientStatus.EXPIRED,

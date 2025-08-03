@@ -1,4 +1,4 @@
-// frontend/src/api/RecipeApi.tsx - FIXED VERSION
+// frontend/src/api/RecipeApi.tsx
 import { useAuth0 } from '@auth0/auth0-react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { toast } from 'sonner';
@@ -120,7 +120,7 @@ export const useGetRecipeById = (id: string | undefined) => {
   return { recipe, isLoading, refetch };
 };
 
-// FIXED: Get recommended recipes with better error handling
+// Get recommended recipes with better error handling
 export const useGetRecommendedRecipes = (
   mealType: string = 'any',
   prioritizeExpiring: boolean = true,
@@ -145,7 +145,7 @@ export const useGetRecommendedRecipes = (
       url += `&count=${count}`;
     }
 
-    console.log('FIXED: Calling recommendation API with URL:', url);
+    console.log('Calling recommendation API with URL:', url);
 
     const response = await fetch(url, {
       method: 'GET',
@@ -161,7 +161,7 @@ export const useGetRecommendedRecipes = (
     }
 
     const data = await response.json();
-    console.log('FIXED: Received recommendations:', data);
+    console.log('Received recommendations:', data);
     return data;
   };
 
@@ -200,7 +200,7 @@ export const useGetRecommendedRecipes = (
   return { recommendedRecipes: recommendedRecipes || [], isLoading, refetch };
 };
 
-// FIXED: Accept a recipe with enhanced error handling and better query invalidation
+// Accept a recipe with enhanced error handling and better query invalidation
 export const useAcceptRecipe = () => {
   const { getAccessTokenSilently } = useAuth0();
   const queryClient = useQueryClient();
@@ -216,7 +216,7 @@ export const useAcceptRecipe = () => {
   }) => {
     const accessToken = await getAccessTokenSilently();
 
-    console.log('FIXED: Sending accept recipe request:', {
+    console.log('Sending accept recipe request:', {
       recipeId,
       usedIngredients,
       wasRecommended,
@@ -246,8 +246,8 @@ export const useAcceptRecipe = () => {
     onSuccess: (data) => {
       toast.success(data.message);
       
-      // FIXED: Comprehensive query invalidation to ensure UI updates
-      console.log('FIXED: Invalidating queries after recipe acceptance...');
+      // Comprehensive query invalidation to ensure UI updates
+      console.log('Invalidating queries after recipe acceptance...');
       
       // Inventory related queries - invalidate ALL variants
       queryClient.invalidateQueries(['inventory']);
@@ -261,7 +261,7 @@ export const useAcceptRecipe = () => {
       queryClient.invalidateQueries(['fetchCurrentUser']);
       queryClient.invalidateQueries(['additionalMetrics']);
       
-      // FIXED: Also invalidate any time-based statistics queries
+      // Also invalidate any time-based statistics queries
       queryClient.invalidateQueries({
         predicate: (query) => {
           const queryKey = query.queryKey as string[];
@@ -273,14 +273,14 @@ export const useAcceptRecipe = () => {
         }
       });
       
-      // FIXED: Force immediate refetch of critical data
+      // Force immediate refetch of critical data
       queryClient.refetchQueries(['inventory'], { active: true });
       queryClient.refetchQueries(['inventoryStats'], { active: true });
       
-      console.log('FIXED: Successfully invalidated all relevant queries');
+      console.log('Successfully invalidated all relevant queries');
     },
     onError: (error: Error) => {
-      console.error('FIXED: Error accepting recipe:', error);
+      console.error('Error accepting recipe:', error);
       toast.error(error.message || 'Failed to accept recipe');
     },
   });

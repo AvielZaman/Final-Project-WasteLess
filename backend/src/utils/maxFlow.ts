@@ -1,4 +1,4 @@
-// backend/src/utils/maxFlow.ts - FIXED VERSION
+// backend/src/utils/maxFlow.ts
 
 import IngredientMatcher from './ingredientMatcher';
 
@@ -204,7 +204,7 @@ function buildFlowNetwork(
         recipe.ingredients
       );
 
-      // FIXED: More reasonable threshold for ingredient matching
+      // More reasonable threshold for ingredient matching
       if (bestMatch.quality >= 0.7) {
         const edgeId = `i_${ingredient.id}-${recipeId}`;
 
@@ -373,7 +373,7 @@ function calculateRecipeImportance(
   return (totalUrgency * 0.6 + matchPercentage * 0.4) * mealTypeBoost;
 }
 
-// FIXED: Find optimal recipe and alternatives with CORRECTED scoring
+// Find optimal recipe and alternatives with CORRECTED scoring
 function findOptimalRecipeWithAlternatives(
   graph: FlowNetwork,
   weightedIngredients: WeightedIngredient[],
@@ -394,7 +394,7 @@ function findOptimalRecipeWithAlternatives(
     // Run max flow algorithm
     const { flow, flowPaths } = edmondsKarp(graph, 's', 't');
 
-    // Calculate scores for each recipe using FIXED scoring logic
+    // Calculate scores for each recipe
     const recipeScores = filteredRecipes.map((recipe) => {
       const recipeId = `r_${recipe.id}`;
       const usedIngredientsWithExpiry: UsedIngredientWithExpiry[] = [];
@@ -408,7 +408,7 @@ function findOptimalRecipeWithAlternatives(
           ? 1.2
           : 0.8;
 
-      // FIXED: Use reasonable threshold (0.7 instead of 0.85)
+      // Use reasonable threshold (0.7 instead of 0.85)
       weightedIngredients.forEach((ingredient) => {
         const ingredientId = `i_${ingredient.id}`;
         const edgeId = `${ingredientId}-${recipeId}`;
@@ -416,7 +416,7 @@ function findOptimalRecipeWithAlternatives(
         if (graph.edges[edgeId]) {
           const edge = graph.edges[edgeId];
 
-          // FIXED: Use reasonable threshold (0.7 instead of 0.85)
+          // Use reasonable threshold (0.7 instead of 0.85)
           if ((edge.flow || 0) > 0 || (edge.matchQuality || 0) >= 0.7) {
             if (!matchedIngredientIds.has(ingredient.id)) {
               matchedIngredientIds.add(ingredient.id);
@@ -448,7 +448,7 @@ function findOptimalRecipeWithAlternatives(
         }
       });
 
-      // FIXED: Calculate correct score using enhanced scoring algorithm
+      // Calculate correct score using enhanced scoring algorithm
       let finalScore = 0;
       
       if (usedIngredientsWithExpiry.length === 0) {
@@ -567,7 +567,7 @@ function findOptimalRecipeWithAlternatives(
   }
 }
 
-// FIXED: More generous and realistic scoring for good coverage
+// More generous and realistic scoring for good coverage
 function calculateCorrectRecipeScore(
   recipe: Recipe,
   usedIngredientsWithExpiry: UsedIngredientWithExpiry[],
@@ -575,7 +575,7 @@ function calculateCorrectRecipeScore(
 ): number {
   const totalRecipeIngredients = recipe.ingredients.length;
 
-  // CRITICAL: If no ingredients are used, return very low score
+  // If no ingredients are used, return very low score
   if (usedIngredientsWithExpiry.length === 0) {
     const noMatchScore = mealTypeBoost > 2.0 ? 2 : mealTypeBoost > 1.1 ? 1 : 0;
     
@@ -605,7 +605,7 @@ function calculateCorrectRecipeScore(
     console.log(`"${recipe.title}" - Used: ${usedIngredientsWithExpiry.length}/${totalRecipeIngredients}, Missing: ${missingIngredientsCount}, Actually expiring: ${actualExpiringCount}`);
   }
 
-  // NEW ALGORITHM: More practical scoring based on missing ingredients + coverage
+  // Practical scoring based on missing ingredients + coverage
   let baseScore = 0;
   
   // PHASE 1: Base score heavily weighted by missing ingredients count (most important)
@@ -864,7 +864,7 @@ export {
   findOptimalRecipeWithAlternatives,
   edmondsKarp,
   levenshteinDistance,
-  // Exporting interface types for use in other files
+ 
   type WeightedIngredient,
   type Recipe,
   type RecipeScoreResult,

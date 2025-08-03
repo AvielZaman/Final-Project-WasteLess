@@ -1,4 +1,4 @@
-// backend\src\controllers\RecipeController.ts - FIXED VERSION
+// backend\src\controllers\RecipeController.ts
 import { Request, Response } from 'express';
 import Recipe from '../models/recipe';
 import Ingredient, { IngredientStatus } from '../models/ingredient';
@@ -93,7 +93,7 @@ const getRecommendedRecipes = async (req: Request, res: Response) => {
         selectedIngredients.length > 0 ? selectedIngredients : undefined,
     };
 
-    console.log('FIXED: Getting recommendations with options:', options);
+    console.log('Getting recommendations with options:', options);
 
     // Get recommendations with enhanced options
     const recommendedRecipes =
@@ -103,7 +103,7 @@ const getRecommendedRecipes = async (req: Request, res: Response) => {
         Number(count)
       );
 
-    console.log('FIXED: Returning', recommendedRecipes.length, 'recommendations');
+    console.log('Returning', recommendedRecipes.length, 'recommendations');
 
     res.status(200).json(recommendedRecipes);
   } catch (error) {
@@ -118,7 +118,7 @@ const acceptRecipe = async (req: Request, res: Response) => {
     const { id: recipeId } = req.params;
     const { usedIngredients, wasRecommended = false } = req.body;
 
-    console.log('FIXED: Accept recipe request:', {
+    console.log('Accept recipe request:', {
       userId,
       recipeId,
       usedIngredients,
@@ -141,13 +141,13 @@ const acceptRecipe = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Recipe not found' });
     }
 
-    // FIXED: Get ONLY available ingredients (not consumed/expired/wasted)
+    // Get ONLY available ingredients (not consumed/expired/wasted)
     const inventory = await Ingredient.find({
       userId,
       status: IngredientStatus.AVAILABLE,
     });
 
-    console.log('FIXED: Found', inventory.length, 'AVAILABLE ingredients in inventory');
+    console.log('Found', inventory.length, 'AVAILABLE ingredients in inventory');
 
     if (inventory.length === 0) {
       return res.status(400).json({
@@ -180,7 +180,7 @@ const acceptRecipe = async (req: Request, res: Response) => {
       });
 
       if (matchingIngredient) {
-        // FIXED: Update ingredient status - consume the ENTIRE quantity
+        // Update ingredient status - consume the ENTIRE quantity
         matchingIngredient.status = IngredientStatus.CONSUMED;
         matchingIngredient.consumedDate = new Date();
         matchingIngredient.consumedInRecipe = recipe._id;
@@ -189,17 +189,17 @@ const acceptRecipe = async (req: Request, res: Response) => {
         await matchingIngredient.save();
         consumedIngredients.push(matchingIngredient);
 
-        console.log(`FIXED: Consumed entire ingredient: ${matchingIngredient.name} (${matchingIngredient.quantity} ${matchingIngredient.unit})`);
+        console.log(`Consumed entire ingredient: ${matchingIngredient.name} (${matchingIngredient.quantity} ${matchingIngredient.unit})`);
       } else {
         notFoundIngredients.push(ingredientName);
-        console.log(`FIXED: Ingredient not found for exact match: "${ingredientName}"`);
+        console.log(`Ingredient not found for exact match: "${ingredientName}"`);
       }
     }
 
     if (notFoundIngredients.length > 0 && consumedIngredients.length === 0) {
-      console.log('FIXED: No ingredients matched. Sent ingredients:', usedIngredients);
+      console.log('No ingredients matched. Sent ingredients:', usedIngredients);
       console.log(
-        'FIXED: Available inventory names:',
+        'Available inventory names:',
         inventory.map((i) => i.name)
       );
       return res.status(400).json({
@@ -229,9 +229,9 @@ const acceptRecipe = async (req: Request, res: Response) => {
       });
       await recipeUsage.save();
       
-      console.log('FIXED: Recipe usage tracked successfully');
+      console.log('Recipe usage tracked successfully');
     } catch (usageError) {
-      console.warn('FIXED: Failed to track recipe usage:', usageError);
+      console.warn('Failed to track recipe usage:', usageError);
       // Don't fail the main operation if usage tracking fails
     }
 
